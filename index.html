@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storyboard - Pac-Man Retro</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        .storyboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .scene {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #ffd700;
+            transition: transform 0.3s ease;
+        }
+        
+        .scene:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255,215,0,0.2);
+        }
+        
+        .scene-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .scene-number {
+            background: #ffd700;
+            color: #1a1a2e;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .scene-duration {
+            color: #00ff88;
+            font-size: 0.9em;
+        }
+        
+        .scene-title {
+            font-size: 1.3em;
+            color: #ffd700;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .scene-visual {
+            width: 100%;
+            height: 200px;
+            background: #000;
+            border: 2px solid #333;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-screen {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .menu-screen {
+            background: linear-gradient(45deg, #000080, #000040);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .game-maze {
+            background: linear-gradient(45deg, #001122, #003366);
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 1px;
+            padding: 10px;
+        }
+        
+        .maze-wall {
+            background: #0066ff;
+            height: 15px;
+            border-radius: 2px;
+        }
+        
+        .maze-dot {
+            background: #000;
+            height: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .dot {
+            width: 3px;
+            height: 3px;
+            background: #ffff00;
+            border-radius: 50%;
+        }
+        
+        .pacman {
+            width: 12px;
+            height: 12px;
+            background: #ffff00;
+            border-radius: 50%;
+            position: relative;
+        }
+        
+        .pacman::before {
+            content: '';
+            position: absolute;
+            top: 6px;
+            right: 0;
+            border-left: 6px solid #000;
+            border-top: 3px solid transparent;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .ghost {
+            width: 12px;
+            height: 15px;
+            border-radius: 6px 6px 0 0;
+            position: relative;
+        }
+        
+        .ghost-red { background: #ff0000; }
+        .ghost-pink { background: #ffb8ff; }
+        .ghost-blue { background: #00ffff; }
+        .ghost-orange { background: #ffb852; }
+        
+        .ghost::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(45deg, transparent 25%, currentColor 25%, currentColor 75%, transparent 75%);
+        }
+        
+        .scene-description {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .scene-actions {
+            background: rgba(255,215,0,0.1);
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #ffd700;
+        }
+        
+        .actions-title {
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 5px;
+        }
+        
+        .game-over-screen {
+            background: radial-gradient(circle, #660000, #000000);
+            color: #ff0000;
+            font-family: 'Courier New', monospace;
+            font-size: 24px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .victory-screen {
+            background: radial-gradient(circle, #006600, #003300);
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .ui-elements {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            color: #ffd700;
+            font-size: 10px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .blink {
+            animation: blink 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 STORYBOARD - PAC-MAN RETRO 🎮</h1>
+        
+        <div class="storyboard-grid">
+            <!-- Escena 1: Pantalla de Inicio -->
+            <div class="scene">
+                <div class="scene-header">
+                    <div class="scene-number">01</div>
+                    <div class="scene-duration">5-10 seg</div>
+                </div>
+                <div class="scene-title">Pantalla de Inicio</div>
+                <div class="scene-visual">
+                    <div class="menu-screen">
+                        <div style="color: #ffd700; font-size: 20px; margin-bottom: 10px;">PAC-MAN</div>
+                        <div style="color: #00ff00; font-size: 12px; margin-bottom: 20px;">RETRO</div>
+                        <div style="color: #ffffff; font-size: 10px; animation: blink 1s infinite;">PRESIONA ESPACIO</div>
+                    </div>
+                </div>
+                <div class="scene-description">
+                    El jugador ve el menú principal con el logo del juego, título estilizado en pixel art y la instrucción parpadeante para comenzar.
+                </div>
+                <div class="scene-actions">
+                    <div class="actions-title">Acciones del Jugador:</div>
+                    • Presionar ESPACIO para comenzar<br>
+                    • ESC para salir del juego
+                </div>
+            </div>
+
+            <!-- Escena 2: Transición al Juego -->
+            <div class="scene">
+                <div class="scene-header">
+                    <div class="scene-number">02</div>
+                    <div class="scene-duration">2-3 seg</div>
+                </div>
+                <div class="scene-title">Inicio de Nivel</div>
+                <div class="scene-visual">
+                    <div class="game-screen" style="background: #000; color: #ffd700; font-family: 'Courier New', monospace; font-size: 16px;">
+                        <div style="text-align: center;">
+                            <div>NIVEL 1</div>
+                            <div style="font-size: 12px; color: #ffffff; margin-top: 10px;">¡PREPARATE!</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="scene-description">
+                    Transición con texto "NIVEL 1" centrado, seguido de "¡PREPARATE!" antes de mostrar el laberinto.
+                </div>
+                <div class="scene-actions">
+                    <div class="actions-title">Sistema:</div>
+                    • Mostrar número de nivel<br>
+                    • Inicializar posiciones de personajes
+                </div>
+            </div>
+
+            <!-- Escena 3: Gameplay Principal -->
+            <div class="scene">
+                <div class="scene-header">
+                    <div class="scene-number">03</div>
+                    <div class="scene-duration">Gameplay</div>
+                </div>
+                <div class="scene-title">Jugabilidad Principal</div>
+                <div class="scene-visual">
+                    <div class="game-maze">
+                        <div class="ui-elements">
+                            SCORE: 1240<br>
+                            LIVES: ❤️❤️❤️
+                        </div>
+                        <div class="maze-wall"></div>
+                        <div class="maze-wall"></div>
+                        <div class="maze-wall"></div>
+                        <div class="maze-dot"><div class="dot"></div></div>
+                        <div class="maze-dot"><div class="dot"></div></div>
+                        <div class="maze-wall"></div>
+                        <div class="maze-wall"></div>
+                        <div class="maze-wall"></div>
+                        <div class="maze-wall"></div>
+                        <div class="maze-wall"></div>
+                        
+                        <div class="maze-wall"></div>
+                        <div class="maze-dot"><div class="dot"></div></div>
+                        <div class="maze-dot"><div class="dot"></div></div>
+                        <div class="maze-dot"><div class="dot"></div></div>
+                        <div class="maze-dot"><div class="pacman"></div></div>
+                        <div class="maze-dot"><div class="dot"></div></div>
+                        <div class="maze-dot"><div class="ghost ghost-red"></div></div>
+                        <div class="maze-dot"><div class="dot"></div></div>
+                        <div class="maze-wall"></div>
+                        <div class="maze-wall"></div>
+                    </div>
+                </div>
+                <div class="scene-description">
+                    Vista principal del juego. Pac-Man navega por el laberinto comiendo puntos mientras evita a los fantasmas. UI muestra puntuación y vidas restantes.
+                </div>
+                <div class="scene-actions">
+                    <div class="actions-title">Controles:</div>
+                    • Flechas/WASD para mover Pac-Man<br>
+                    • Comer puntos pequeños (+10 pts)<br>
+                    • Evitar fantasmas rojos
+                </div>
+            </div>
+
+            <!-- Escena 4: Power-Up Activado -->
+            <div class="scene">
+                <div class="scene-header">
+                    <div class="scene-number">04</div>
+                    <div class="scene-duration">8-10 seg</div>
+                </div>
+                <div class="scene-title">Power-Up Activo</div>
+                <div class="scene-visual">
+                    <div class="game-maze">
+                        <div class="ui-elements">
+                            SCORE: 1840<br>
+                            LIVES: ❤️❤️❤️<br>
+                            <span style="color: #00ff00;">POWER!</span>
+                        </div>
+                        <div class="maze-wall"></div>
+                        <div class="maze-wall"></div>
+                        <div class="maze-dot"><div class="dot"></div></div>
+                        <div class="maze-dot"><div class="dot"></div></div>
+                        <div class="maze-dot"><div class="dot"></div></div>
+                        <div class="maze-dot"><div class="pacman"></div></div>
+                        <div class="maze-dot"><div class="ghost" style="background: #0000ff; animation: blink 0.5s infinite;"></div></div>
+                        <div class="maze-wall"></div>
+                        <div class="maze-wall"></div>
+                        <div class="maze-wall"></div>
+                    </div>
+                </div>
+                <div class="scene-description">
+                    Pac-Man consume un power-pellet. Los fantasmas cambian a color azul y parpadean, indicando que pueden ser comidos. Efecto temporal de 8-10 segundos.
+                </div>
+                <div class="scene-actions">
+                    <div class="actions-title">Mecánica Especial:</div>
+                    • Perseguir fantasmas azules<br>
+                    • +200 pts por fantasma comido<br>
+                    • Tiempo limitado del power-up
+                </div>
+            </div>
+
+            <!-- Escena 5: Pérdida de Vida -->
+            <div class="scene">
+                <div class="scene-header">
+                    <div class="scene-number">05</div>
+                    <div class="scene-duration">3 seg</div>
+                </div>
+                <div class="scene-title">Pérdida de Vida</div>
+                <div class="scene-visual">
+                    <div class="game-screen" style="background: #330000;">
+                        <div style="color: #ff0000; font-family: 'Courier New', monospace; text-align: center;">
+                            <div style="font-size: 20px;">💀</div>
+                            <div style="font-size: 14px; margin-top: 10px;">VIDA PERDIDA</div>
+                            <div style="font-size: 10px; color: #ffffff; margin-top: 10px;">VIDAS: ❤️❤️</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="scene-description">
+                    Cuando Pac-Man toca un fantasma sin power-up activo, pierde una vida. Animación de muerte con pausa momentánea antes de continuar.
+                </div>
+                <div class="scene-actions">
+                    <div class="actions-title">Sistema:</div>
+                    • Reducir contador de vidas<br>
+                    • Resetear posiciones<br>
+                    • Continuar si quedan vidas
+                </div>
+            </div>
+
+            <!-- Escena 6: Nivel Completado -->
+            <div class="scene">
+                <div class="scene-header">
+                    <div class="scene-number">06</div>
+                    <div class="scene-duration">4 seg</div>
+                </div>
+                <div class="scene-title">Nivel Completado</div>
+                <div class="scene-visual">
+                    <div class="victory-screen">
+                        <div style="text-align: center;">
+                            <div style="font-size: 18px; color: #ffd700;">¡NIVEL COMPLETO!</div>
+                            <div style="font-size: 12px; margin-top: 10px;">BONUS: +500</div>
+                            <div style="font-size: 10px; margin-top: 10px;">SIGUIENTE NIVEL...</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="scene-description">
+                    Al comer todos los puntos del laberinto, se completa el nivel. Aparece mensaje de felicitación con bonus de puntos antes de cargar el siguiente nivel.
+                </div>
+                <div class="scene-actions">
+                    <div class="actions-title">Progresión:</div>
+                    • Bonus por nivel completado<br>
+                    • Cargar siguiente laberinto<br>
+                    • Aumentar velocidad de fantasmas
+                </div>
+            </div>
+
+            <!-- Escena 7: Game Over -->
+            <div class="scene">
+                <div class="scene-header">
+                    <div class="scene-number">07</div>
+                    <div class="scene-duration">Indefinido</div>
+                </div>
+                <div class="scene-title">Game Over</div>
+                <div class="scene-visual">
+                    <div class="game-over-screen">
+                        <div style="text-align: center;">
+                            <div style="font-size: 20px;">GAME OVER</div>
+                            <div style="font-size: 12px; color: #ffffff; margin-top: 10px;">PUNTUACION FINAL: 4250</div>
+                            <div style="font-size: 10px; color: #ffd700; margin-top: 15px; animation: blink 1s infinite;">PRESIONA R PARA REINICIAR</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="scene-description">
+                    Cuando se agotan todas las vidas, aparece la pantalla de Game Over mostrando la puntuación final y opción para reiniciar.
+                </div>
+                <div class="scene-actions">
+                    <div class="actions-title">Opciones Finales:</div>
+                    • Mostrar puntuación final<br>
+                    • R para reiniciar juego<br>
+                    • ESC para volver al menú
+                </div>
+            </div>
+
+            <!-- Escena 8: Pantalla de Pausa -->
+            <div class="scene">
+                <div class="scene-header">
+                    <div class="scene-number">08</div>
+                    <div class="scene-duration">Variable</div>
+                </div>
+                <div class="scene-title">Pantalla de Pausa</div>
+                <div class="scene-visual">
+                    <div class="game-screen" style="background: rgba(0,0,0,0.8); color: #ffffff;">
+                        <div style="text-align: center; font-family: 'Courier New', monospace;">
+                            <div style="font-size: 18px; color: #ffd700;">PAUSADO</div>
+                            <div style="font-size: 10px; margin-top: 15px;">ESPACIO - Continuar</div>
+                            <div style="font-size: 10px;">ESC - Menú Principal</div>
+                            <div style="font-size: 10px;">R - Reiniciar Nivel</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="scene-description">
+                    El jugador puede pausar en cualquier momento. Se muestra un overlay semitransparente con las opciones disponibles.
+                </div>
+                <div class="scene-actions">
+                    <div class="actions-title">Controles de Pausa:</div>
+                    • P o ESPACIO para pausar/continuar<br>
+                    • ESC para volver al menú<br>
+                    • R para reiniciar nivel actual
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 40px; padding: 20px; background: rgba(255,215,0,0.1); border-radius: 10px;">
+            <h3 style="color: #ffd700;">📋 Flujo General del Juego</h3>
+            <p style="line-height: 1.6;">
+                <strong>Inicio</strong> → <strong>Nivel</strong> → <strong>Gameplay</strong> → <strong>Power-ups</strong> → 
+                <strong>Completar/Perder Vida</strong> → <strong>Siguiente Nivel/Game Over</strong> → <strong>Reiniciar</strong>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
